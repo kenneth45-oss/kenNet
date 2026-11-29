@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NETHPEDIA — The Open Encyclopedia</title>
+<style>
+:root{
+  --bg:#f7f6f2;--surface:#fff;--surface2:#efede6;--text:#1b1d29;--muted:#616477;
+  --line:#e2dfd5;--accent:#4338ca;--accent2:#0f766e;--soft:#ecebfb;--danger:#b42318;--gold:#b7791f;
+  --shadow:0 10px 30px rgba(27,29,41,.08);
+  --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+[data-theme="dark"]{
+  --bg:#0f1017;--surface:#181a24;--surface2:#222533;--text:#eceef6;--muted:#a2a6bb;
+  --line:#2c3041;--accent:#a5a0ff;--accent2:#5eead4;--soft:#25244a;--danger:#ff8b80;--gold:#f0b85a;
+  --shadow:0 10px 30px rgba(0,0,0,.4);color-scheme:dark;
+}
+[data-theme="midnight"]{
+  --bg:#03030f;--surface:#0a0b20;--surface2:#12142f;--text:#e8ebff;--muted:#9aa0c8;
+  --line:#1d2048;--accent:#6fb4ff;--accent2:#f0a640;--soft:#151a45;--danger:#ff8b80;--gold:#f0a640;
+  --shadow:0 10px 34px rgba(20,40,140,.35);color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--sans);overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3{font-family:var(--serif);line-height:1.22;margin:0 0 .5em}
+h1{font-size:clamp(1.8rem,4vw,2.7rem)}
+h2{font-size:1.5rem}
+h3{font-size:1.12rem}
+img{max-width:100%;display:block}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+header{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:16px;min-height:68px}
+.brand{display:flex;align-items:center;gap:10px;font:700 1.25rem var(--serif);letter-spacing:.12em;color:var(--text)}
+.brand:hover{text-decoration:none}
+.logo{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#4338ca,#0f766e);letter-spacing:0}
+.search{position:relative;flex:1;max-width:520px;margin:0 auto}
+.search input{width:100%;padding:10px 16px;border-radius:99px;border:1px solid var(--line);background:var(--bg)}
+.suggest{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;display:none;max-height:70vh;overflow-y:auto}
+.suggest.open{display:block}
+.suggest a{display:flex;gap:12px;align-items:center;padding:10px 14px;color:var(--text)}
+.suggest a:hover,.suggest a.active{background:var(--soft);text-decoration:none}
+.suggest img{width:52px;height:38px;object-fit:cover;border-radius:7px}
+.suggest small{display:block;color:var(--muted)}
+.suggest .none{padding:14px;color:var(--muted)}
+nav.main{display:flex;gap:4px;align-items:center}
+nav.main a{padding:8px 11px;border-radius:9px;color:var(--text);font-size:.93rem;white-space:nowrap}
+nav.main a:hover,nav.main a.on{background:var(--soft);text-decoration:none}
+.icon{border:1px solid var(--line);background:var(--surface);border-radius:10px;min-width:40px;height:40px;cursor:pointer}
+#menuBtn{display:none}
+.cats{border-top:1px solid var(--line)}
+.cats .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+.chip{display:inline-block;white-space:nowrap;padding:4px 13px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:.85rem;cursor:pointer}
+.chip:hover,.chip.on{background:var(--soft);border-color:var(--accent);text-decoration:none}
+
+main.wrap{min-height:65vh;padding-top:28px;padding-bottom:50px}
+.hero{background:linear-gradient(120deg,#1e1b4b,#3730a3 55%,#0f766e);color:#fff;border-radius:24px;padding:clamp(28px,6vw,62px);box-shadow:var(--shadow)}
+.hero h1{max-width:720px}
+.hero p{max-width:620px;opacity:.9;margin:0 0 24px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:600;font-size:.92rem}
+.btn:hover{border-color:var(--accent);text-decoration:none}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+[data-theme="dark"] .btn.primary,[data-theme="midnight"] .btn.primary{color:#07071a}
+.btn.danger{color:var(--danger)}
+.btn.small{padding:5px 10px;font-size:.83rem}
+.hero .btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
+.hero .btn.primary{background:#fff;color:#27236b;border-color:#fff}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0 8px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.stat b{display:block;font:700 1.7rem var(--serif);color:var(--accent)}
+.stat span{color:var(--muted);font-size:.86rem}
+.sechead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:38px 0 14px}
+.sechead h2{margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:transform .18s,box-shadow .18s}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.card>a{color:var(--text);display:flex;flex-direction:column;height:100%}
+.card>a:hover{text-decoration:none}
+.card img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.card .body{padding:16px}
+.card p{margin:0 0 10px;color:var(--muted);font-size:.92rem}
+.tag{font-size:.72rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent2)}
+.fav{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.94);color:#555;font-size:1.2rem;cursor:pointer}
+.fav.on{color:#b7791f}
+.split{display:grid;grid-template-columns:1.7fr 1fr;gap:24px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
+.trend{list-style:none;margin:0;padding:0;counter-reset:t}
+.trend li{counter-increment:t;display:flex;gap:14px;padding:11px 0;border-bottom:1px solid var(--line)}
+.trend li:last-child{border:0}
+.trend li::before{content:counter(t,decimal-leading-zero);font:700 1.2rem var(--serif);color:var(--gold)}
+.trend small{display:block;color:var(--muted)}
+.catgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.cat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;color:var(--text)}
+.cat:hover{border-color:var(--accent);text-decoration:none}
+.cat i{font-style:normal;font-size:1.7rem;display:block}
+.cat b{display:block}
+.cat small{color:var(--muted)}
+.empty{text-align:center;padding:50px 20px;border:2px dashed var(--line);border-radius:16px;color:var(--muted)}
+mark{background:#fde68a;color:#1b1d29;border-radius:3px}
+
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--accent2);z-index:40}
+.article{display:grid;grid-template-columns:220px minmax(0,1fr);gap:32px;align-items:start}
+.toc{position:sticky;top:140px;font-size:.9rem;max-height:calc(100vh - 160px);overflow:auto}
+.toc button{display:block;width:100%;text-align:left;border:0;background:none;padding:6px 10px;border-left:2px solid var(--line);cursor:pointer}
+.toc button:hover{border-color:var(--accent);color:var(--accent)}
+.doc{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,4vw,44px)}
+.doc h2{border-bottom:1px solid var(--line);padding-bottom:6px;margin-top:34px;scroll-margin-top:140px}
+.doc .content{font-family:var(--serif);font-size:var(--reading,1.07rem);line-height:1.75}
+.doc .lead{font-size:1.1em}
+.crumbs{font-size:.85rem;color:var(--muted);margin-bottom:12px}
+.meta{color:var(--muted);font-size:.88rem;margin-bottom:16px}
+figure{margin:20px 0}
+figure img{width:100%;max-height:420px;object-fit:cover;border-radius:14px}
+figcaption{font-size:.84rem;color:var(--muted);margin-top:6px}
+.refs{font-size:.92rem;padding-left:22px}
+.refs li{margin-bottom:6px;scroll-margin-top:140px}
+.refs li.flash{background:var(--soft)}
+.cite{border:0;background:none;color:var(--accent);cursor:pointer;padding:0 1px;font:600 .72em var(--sans);vertical-align:super}
+
+label{display:block;font-weight:600;font-size:.9rem;margin:14px 0 5px}
+.field{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea.field{min-height:110px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.secedit{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.hint{color:var(--muted);font-size:.84rem}
+.check{display:flex;gap:8px;align-items:center}
+.preview{max-width:260px;border-radius:10px;margin-top:10px}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+td .actions{gap:6px;flex-wrap:nowrap}
+
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--text);max-width:420px;width:90%;padding:24px;box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(10,10,20,.55)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--text);color:var(--bg);padding:11px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.about{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:center;background:#04031a;color:#e8ebff;border-radius:22px;overflow:hidden}
+.about img{width:100%;height:100%;object-fit:cover}
+.about>div{padding:28px}
+.about h1{white-space:pre-wrap}
+.barrow{display:grid;grid-template-columns:minmax(90px,180px) 1fr 50px;gap:12px;align-items:center;margin:8px 0;font-size:.9rem}
+.barrow i{display:block;height:12px;border-radius:99px;background:var(--accent);min-width:2px}
+details{border-top:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600}
+footer{border-top:1px solid var(--line);background:var(--surface);padding:28px 0;color:var(--muted);font-size:.9rem}
+
+@media(max-width:1000px){
+  #menuBtn{display:block}
+  .bar{flex-wrap:wrap;padding-top:10px;padding-bottom:10px;gap:10px}
+  .brand{margin-right:auto}
+  .search{order:5;flex-basis:100%;max-width:none}
+  nav.main{display:none;order:6;flex-basis:100%;flex-direction:column;align-items:stretch}
+  nav.main.open{display:flex}
+  .split,.article,.about{grid-template-columns:minmax(0,1fr)}
+  .toc{position:static;max-height:none;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+}
+@media(max-width:620px){
+  header{position:relative}
+  .doc h2,.refs li{scroll-margin-top:16px}
+  .wrap{padding:0 14px}
+  .stats{grid-template-columns:1fr 1fr}
+  .two{grid-template-columns:minmax(0,1fr)}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .brand{font-size:1.05rem}
+}
+@media print{header,footer,.toc,.noprint,#progress,#toast{display:none!important}.article{display:block}.doc{border:0}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#/"><span class="logo">N</span>NETHPEDIA</a>
+    <form class="search" id="searchForm" role="search">
+      <input id="q" type="search" placeholder="Search the encyclopedia…  ( / )" autocomplete="off" aria-label="Search articles">
+      <div class="suggest" id="suggest"></div>
+    </form>
+    <nav class="main" id="nav">
+      <a href="#/">Home</a>
+      <a href="#/all">Articles</a>
+      <a href="#/favorites">Saved <span id="favCount"></span></a>
+      <a href="#/submit">Contribute</a>
+      <a href="#/admin">Admin</a>
+      <a href="#/about">About</a>
+    </nav>
+    <button class="icon" id="themeBtn" type="button"></button>
+    <button class="icon" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false">☰</button>
+  </div>
+  <div class="cats"><div class="wrap" id="catBar"></div></div>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<footer><div class="wrap">
+  <b>NETHPEDIA</b> — an open encyclopedia demo. Articles and preferences are stored only in this browser.
+</div></footer>
+
+<dialog id="dlg">
+  <p id="dlgText"></p>
+  <div class="actions">
+    <button class="btn primary" id="dlgOk" type="button">Confirm</button>
+    <button class="btn" id="dlgNo" type="button">Cancel</button>
+  </div>
+</dialog>
+<div id="toast" role="status"></div>
+<noscript><p style="padding:20px">NETHPEDIA needs JavaScript to run.</p></noscript>
+
+<script>
+"use strict";
+/* ---------- Constants ---------- */
+const CATS = {
+  "Technology":["💻","#4338ca","#0ea5e9"],
+  "Science":["🔬","#065f46","#84cc16"],
+  "Education":["🎓","#9a3412","#f59e0b"],
+  "History":["🏛️","#713f12","#d6a35c"],
+  "Business":["📈","#0f766e","#22c55e"],
+  "Artificial Intelligence":["🤖","#6b21a8","#ec4899"]
+};
+const KEYS = {articles:"nethpedia.articles",subs:"nethpedia.submissions",favs:"nethpedia.favorites",theme:"nethpedia.theme",size:"nethpedia.size",draft:"nethpedia.draft",history:"nethpedia.history",about:"nethpedia.about"};
+
+/* ---------- Sample content ---------- */
+const S = (heading,body) => ({heading,body});
+const R = (text,url="") => ({text,url});
+const A = (id,title,category,description,sections,references,featured,views) =>
+  ({id,title,category,description,sections,references,featured,views,image:"",updated:"2026-11-29"});
+
+const SAMPLES = [
+A("artificial-intelligence","Artificial Intelligence","Artificial Intelligence",
+"The field of computing concerned with building systems that perform tasks associated with human intelligence.",
+[S("Overview","Artificial intelligence (AI) studies how machines can perceive, reason, learn and act. Modern systems recognise images, translate languages, recommend content and generate text.[3]"),
+ S("History","Alan Turing asked whether machines could think in 1950 and proposed an imitation game as a practical test.[1] The term \"artificial intelligence\" appeared in the 1955 proposal for the Dartmouth summer research project held in 1956.[2]\n\nThe field has since moved through periods of optimism and reduced funding, often called AI winters."),
+ S("Main approaches","- Symbolic AI, which uses explicit rules and logic\n- [[Machine Learning]], which finds patterns in data\n- Deep learning, which uses neural networks with many layers\n- The transformer architecture, introduced in 2017, which underpins many large language models[4]"),
+ S("Challenges","Important concerns include bias in training data, privacy, reliability, effects on work, and keeping systems safe and accountable.")],
+[R("Turing, A. M. (1950). Computing Machinery and Intelligence. Mind, 59(236), 433–460.","https://doi.org/10.1093/mind/LIX.236.433"),
+ R("McCarthy, J., Minsky, M., Rochester, N. & Shannon, C. (1955). A Proposal for the Dartmouth Summer Research Project on Artificial Intelligence."),
+ R("Russell, S. & Norvig, P. (2020). Artificial Intelligence: A Modern Approach (4th ed.). Pearson."),
+ R("Vaswani, A. et al. (2017). Attention Is All You Need.","https://arxiv.org/abs/1706.03762")],true,980),
+
+A("machine-learning","Machine Learning","Artificial Intelligence",
+"A branch of AI in which computer programs improve at a task by learning from data.",
+[S("Overview","Part of [[Artificial Intelligence]]. Instead of following only hand-written rules, a machine learning system adjusts a model using examples. Arthur Samuel popularised the term in 1959 through work on a program that played checkers.[1]"),
+ S("Types of learning","- Supervised learning uses labelled examples\n- Unsupervised learning finds structure in unlabelled data\n- Reinforcement learning improves behaviour using rewards"),
+ S("Evaluation","Models are tested on data they did not see during training. A model that memorises its training data but fails on new data is said to overfit.[2]")],
+[R("Samuel, A. L. (1959). Some Studies in Machine Learning Using the Game of Checkers. IBM Journal of Research and Development, 3(3)."),
+ R("Goodfellow, I., Bengio, Y. & Courville, A. (2016). Deep Learning. MIT Press.","https://www.deeplearningbook.org")],false,640),
+
+A("internet","The Internet","Technology",
+"A worldwide system of interconnected computer networks that communicate using shared protocols.",
+[S("Overview","The Internet links networks run by many organisations. It carries services such as email, the [[World Wide Web]], video calls and file transfer."),
+ S("Origins","ARPANET, funded by the United States Department of Defense, sent its first messages in 1969. In 1974 Vint Cerf and Robert Kahn described the design that led to TCP/IP.[1] ARPANET adopted TCP/IP on 1 January 1983.[2]"),
+ S("How it works","Data is divided into packets. Each carries addressing information and is forwarded by routers towards its destination.[3] The Domain Name System translates readable names into numerical addresses.")],
+[R("Cerf, V. & Kahn, R. (1974). A Protocol for Packet Network Intercommunication. IEEE Transactions on Communications, 22(5)."),
+ R("Leiner, B. M. et al. A Brief History of the Internet. Internet Society."),
+ R("Postel, J. (1981). RFC 791: Internet Protocol.","https://www.rfc-editor.org/rfc/rfc791")],true,870),
+
+A("world-wide-web","World Wide Web","Technology",
+"A system of linked documents and applications accessed over the Internet.",
+[S("Overview","The Web is one service that runs on [[The Internet]]. Browsers request pages from servers using HTTP, and pages are identified by URLs."),
+ S("Invention","Tim Berners-Lee proposed the system at CERN in 1989.[1] In 1993 CERN placed the underlying Web software in the public domain, which helped it spread."),
+ S("Core technologies","- HTML structures content\n- CSS controls presentation\n- JavaScript adds interactivity\n- HTTP transfers resources[2]")],
+[R("Berners-Lee, T. (1989). Information Management: A Proposal. CERN."),
+ R("World Wide Web Consortium (W3C): web standards.","https://www.w3.org")],false,520),
+
+A("photosynthesis","Photosynthesis","Science",
+"The process by which plants, algae and some bacteria turn light energy into chemical energy.",
+[S("Overview","In oxygen-producing photosynthesis, organisms use light, water and carbon dioxide to build sugars and release oxygen.[1] A simplified equation is 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂."),
+ S("Light-dependent reactions","In the thylakoid membranes of chloroplasts, chlorophyll absorbs light. The energy splits water and produces ATP and NADPH."),
+ S("Calvin cycle","In the stroma, ATP and NADPH are used to fix carbon dioxide into carbohydrates. Melvin Calvin and colleagues traced this pathway using radioactive carbon.[2]"),
+ S("Importance","Photosynthesis supplies most of the energy entering food chains and maintains the oxygen in the atmosphere.")],
+[R("Taiz, L., Zeiger, E., Møller, I. M. & Murphy, A. (2015). Plant Physiology and Development (6th ed.). Sinauer."),
+ R("Calvin, M. (1962). The Path of Carbon in Photosynthesis. Science, 135(3507).")],true,760),
+
+A("dna","DNA","Science",
+"Deoxyribonucleic acid, the molecule that carries genetic instructions in living organisms.",
+[S("Structure","DNA is usually a double helix of two strands. Adenine pairs with thymine and guanine pairs with cytosine."),
+ S("Discovery of the double helix","James Watson and Francis Crick published the model in 1953.[1] X-ray diffraction work by Rosalind Franklin and Raymond Gosling provided key evidence.[2]"),
+ S("Function","Genes are DNA sequences that can be transcribed into RNA. Many RNAs are then translated into proteins. DNA is copied before a cell divides.[3]")],
+[R("Watson, J. D. & Crick, F. H. C. (1953). Molecular Structure of Nucleic Acids. Nature, 171, 737–738.","https://doi.org/10.1038/171737a0"),
+ R("Franklin, R. E. & Gosling, R. G. (1953). Molecular Configuration in Sodium Thymonucleate. Nature, 171, 740–741."),
+ R("National Human Genome Research Institute.","https://www.genome.gov")],false,590),
+
+A("online-learning","Online Learning","Education",
+"Education delivered partly or wholly through digital networks.",
+[S("Overview","Online learning includes live virtual classes, self-paced courses and blended programmes that combine online and in-person teaching."),
+ S("Benefits","- Flexible time and place\n- Access to specialised courses\n- Lessons that can be replayed\n\nA 2010 review found that blended approaches often performed well, though extra learning time and materials may explain part of the gain.[1]"),
+ S("Challenges","Unequal access to devices, electricity and connectivity can widen gaps. UNESCO advises that technology in education should serve learners' needs rather than be adopted for its own sake.[2]")],
+[R("Means, B. et al. (2010). Evaluation of Evidence-Based Practices in Online Learning. U.S. Department of Education."),
+ R("UNESCO (2023). Global Education Monitoring Report: Technology in Education.")],false,430),
+
+A("printing-press","The Printing Press","History",
+"The movable-type press developed by Johannes Gutenberg in the mid-fifteenth century.",
+[S("Background","Printing existed earlier in East Asia, including woodblock printing and movable type. Gutenberg, working in Mainz, combined metal type, oil-based ink and a screw press.[1]"),
+ S("The Gutenberg Bible","Completed around 1455, it is the best-known early major book printed in Europe with movable type."),
+ S("Impact","Printing lowered the cost of copying and spread ideas widely. Historians link it to changes in religion, scholarship and science.[2]")],
+[R("Man, J. (2002). Gutenberg: How One Man Remade the World with Words. Wiley."),
+ R("Eisenstein, E. L. (1979). The Printing Press as an Agent of Change. Cambridge University Press.")],true,610),
+
+A("silk-road","The Silk Road","History",
+"A network of trade routes that connected East Asia, Central Asia, the Middle East and Europe.",
+[S("Overview","The Silk Road was not a single road but many land routes, supported by related sea routes. Its modern name dates to the nineteenth century."),
+ S("Exchange","Silk, spices, paper, metals and other goods travelled along the routes, as did religions, technologies and diseases.[1] Most traders covered only part of the distance.[2]"),
+ S("Legacy","The routes shaped cities and cultures across Eurasia for many centuries.")],
+[R("Frankopan, P. (2015). The Silk Roads: A New History of the World. Bloomsbury."),
+ R("Hansen, V. (2012). The Silk Road: A New History. Oxford University Press.")],false,480),
+
+A("entrepreneurship","Entrepreneurship","Business",
+"The practice of creating and growing new ventures while taking on risk and uncertainty.",
+[S("Overview","Entrepreneurs identify a need, organise resources and offer a product or service. Joseph Schumpeter emphasised their role in introducing innovation.[1]"),
+ S("Testing ideas","The lean startup method recommends building a small version, measuring how customers respond and learning before scaling.[2]"),
+ S("Common challenges","- Finding paying customers\n- Managing cash flow\n- Raising finance\n- Building a capable team")],
+[R("Schumpeter, J. A. (1934). The Theory of Economic Development. Harvard University Press."),
+ R("Ries, E. (2011). The Lean Startup. Crown Business.")],true,550),
+
+A("e-commerce","E-commerce","Business",
+"The buying and selling of goods and services over computer networks.",
+[S("Overview","E-commerce depends on [[The Internet]]. It covers online shops, marketplaces, digital downloads and business-to-business ordering.[1]"),
+ S("Common models","- Business to consumer (B2C)\n- Business to business (B2B)\n- Consumer to consumer (C2C)"),
+ S("What makes it work","Reliable payments, delivery, clear return policies and protection of customer data all build trust.")],
+[R("Laudon, K. C. & Traver, C. G. E-commerce: Business, Technology, Society. Pearson.")],false,390)
+];
+
+/* ---------- Storage & safety ---------- */
+const store = {
+  get(k,fallback){try{const v=localStorage.getItem(k);return v===null?fallback:JSON.parse(v)}catch(e){return fallback}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Could not save: browser storage is full or blocked. Try a smaller image.");return false}},
+  del(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = u => /^https?:\/\//i.test(u||"") ? u : "";
+const safeImg = u => /^(https?:\/\/|data:image\/)/i.test(u||"") ? u : "";
+const slug = s => String(s).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60) || "article";
+const uid = (title,list) => {const base=slug(title);let id=base,n=2;while(list.some(a=>a.id===id))id=base+"-"+n++;return id};
+const today = () => {const d=new Date();return [d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,"0")).join("-")};
+
+/* Normalise anything loaded from storage or an imported file */
+function clean(a){
+  if(!a||typeof a.title!=="string"||!a.title.trim())return null;
+  return {
+    id:slug(a.id||a.title),title:a.title.trim(),
+    category:Object.hasOwn(CATS,a.category)?a.category:"Technology",
+    description:String(a.description||""),image:safeImg(a.image),
+    sections:(Array.isArray(a.sections)?a.sections:[]).map(s=>S(String(s?.heading||"Section"),String(s?.body||""))),
+    references:(Array.isArray(a.references)?a.references:[]).map(r=>R(String(r?.text||""),safeUrl(r?.url))).filter(r=>r.text),
+    featured:!!a.featured,views:Number(a.views)||0,updated:String(a.updated||today()),
+    revisions:(Array.isArray(a.revisions)?a.revisions:[]).map(r=>clean({...r,revisions:[]})).filter(Boolean).slice(0,5)
+  };
+}
+const loadList = (k,fallback) => {const v=store.get(k,null);return Array.isArray(v)?v.map(clean).filter(Boolean):fallback};
+
+let articles = loadList(KEYS.articles,SAMPLES.map(clean));
+let subs = loadList(KEYS.subs,[]);
+let favs = store.get(KEYS.favs,[]); if(!Array.isArray(favs))favs=[];
+let recentIds=store.get(KEYS.history,[]); if(!Array.isArray(recentIds))recentIds=[];
+const saveArticles = () => store.set(KEYS.articles,articles);
+const find = id => articles.find(a=>a.id===id);
+
+/* ---------- UI helpers ---------- */
+let toastTimer;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2800)}
+function ask(msg,onYes){
+  const d=$("#dlg");$("#dlgText").textContent=msg;
+  $("#dlgOk").onclick=()=>{d.close();onYes()};
+  $("#dlgNo").onclick=()=>d.close();
+  d.showModal();
+}
+/* Original generated artwork, used when an article has no image */
+function art(a){
+  const [icon,c1,c2]=CATS[a.category];
+  let h=0;for(const ch of a.title)h=(h*31+ch.charCodeAt(0))>>>0;
+  let shapes="";
+  for(let i=0;i<7;i++){h=(h*1103515245+12345)>>>0;shapes+=`<circle cx="${h%800}" cy="${(h>>>9)%450}" r="${30+(h>>>17)%130}" fill="#fff" opacity=".09"/>`}
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="800" height="450" fill="url(#g)"/>${shapes}<text x="400" y="275" font-size="140" text-anchor="middle">${icon}</text></svg>`;
+  return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+}
+const imgOf = a => esc(a.image||art(a));
+const readTime = a => Math.max(1,Math.ceil((a.description+" "+a.sections.map(s=>s.body).join(" ")).split(/\s+/).length/200));
+const isFav = id => favs.includes(id);
+const favButton = a => `<button type="button" class="fav ${isFav(a.id)?"on":""}" data-act="fav" data-id="${a.id}" aria-pressed="${isFav(a.id)}" aria-label="Save ${esc(a.title)}">${isFav(a.id)?"★":"☆"}</button>`;
+const card = a => `<article class="card"><a href="#/article/${a.id}"><img src="${imgOf(a)}" alt="" loading="lazy"><div class="body"><span class="tag">${esc(a.category)}</span><h3>${esc(a.title)}</h3><p>${esc(a.description)}</p><small class="hint">${readTime(a)} min read · ${a.views} views</small></div></a>${favButton(a)}</article>`;
+const grid = (list,msg) => list.length?`<div class="grid">${list.map(card).join("")}</div>`:`<div class="empty">${msg}</div>`;
+const head = (title,link="") => `<div class="sechead"><h2>${title}</h2>${link}</div>`;
+const trending = () => [...articles].sort((a,b)=>b.views-a.views).slice(0,5);
+
+/* ---------- Search ---------- */
+function search(query){
+  const terms=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  if(!terms.length)return [];
+  return articles.map(a=>{
+    const t=a.title.toLowerCase(),d=(a.description+" "+a.category).toLowerCase(),b=a.sections.map(s=>s.heading+" "+s.body).join(" ").toLowerCase();
+    let score=0;
+    for(const w of terms){
+      const s=(t.includes(w)?10:0)+(t.startsWith(w)?5:0)+(d.includes(w)?4:0)+(b.includes(w)?1:0);
+      if(!s)return null;
+      score+=s;
+    }
+    return {a,score};
+  }).filter(Boolean).sort((x,y)=>y.score-x.score).map(x=>x.a);
+}
+function highlight(text,query){
+  const terms=query.trim().split(/\s+/).filter(Boolean).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
+  if(!terms.length)return esc(text);
+  return String(text).split(new RegExp("("+terms.join("|")+")","gi")).map((p,i)=>i%2?`<mark>${esc(p)}</mark>`:esc(p)).join("");
+}
+let active=-1;
+function closeSuggest(){$("#suggest").classList.remove("open");active=-1}
+function showSuggest(){
+  const q=$("#q").value,box=$("#suggest");active=-1;
+  if(!q.trim())return closeSuggest();
+  const res=search(q).slice(0,6);
+  box.innerHTML=res.length?res.map(a=>`<a href="#/article/${a.id}"><img src="${imgOf(a)}" alt=""><span><b>${highlight(a.title,q)}</b><small>${esc(a.category)}</small></span></a>`).join("")+`<a href="#/search/${encodeURIComponent(q)}">See all results →</a>`:`<div class="none">No articles match “${esc(q)}”.</div>`+(g=>g?`<a href="#/article/${g.id}"><span>Did you mean <b>${esc(g.title)}</b>?</span></a>`:"")(didYouMean(q));
+  box.classList.add("open");
+}
+
+/* ---------- Views ---------- */
+function home(){
+  const featured=articles.filter(a=>a.featured);
+  const recent=[...articles].sort((a,b)=>b.updated.localeCompare(a.updated)).slice(0,3);
+  return `<section class="hero"><h1>Knowledge, clearly organised.</h1><p>Explore technology, science, history and more. Read, save your favourites and contribute your own articles to NETHPEDIA.</p><div class="actions"><a class="btn primary" href="#/all">Explore articles</a><button type="button" class="btn" data-act="random">🎲 Random article</button><a class="btn" href="#/submit">✍️ Write an article</a></div></section>
+  <div class="stats"><div class="stat"><b>${articles.length}</b><span>Articles</span></div><div class="stat"><b>${Object.keys(CATS).length}</b><span>Categories</span></div><div class="stat"><b>${favs.length}</b><span>Saved by you</span></div><div class="stat"><b>${subs.length}</b><span>Awaiting review</span></div></div>
+  ${(list=>list.length?head("Continue reading",'<button type="button" class="btn small" data-act="clearhistory">Clear history</button>')+grid(list,""):"")(recentIds.map(find).filter(Boolean).slice(0,3))}
+  ${head("Featured articles",'<a href="#/all">View all →</a>')}${grid(featured,"No featured articles yet. Feature one from the Admin dashboard.")}
+  <div class="split"><div>${head("Browse by category")}<div class="catgrid">${Object.entries(CATS).map(([n,[i]])=>`<a class="cat" href="#/category/${encodeURIComponent(n)}"><i>${i}</i><b>${n}</b><small>${articles.filter(a=>a.category===n).length} articles</small></a>`).join("")}</div></div>
+  <div>${head("Trending topics")}<div class="panel"><ol class="trend">${trending().map(a=>`<li><div><a href="#/article/${a.id}">${esc(a.title)}</a><small>${esc(a.category)} · ${a.views} views</small></div></li>`).join("")||"<li>Nothing yet</li>"}</ol></div></div></div>
+  ${head("Recently updated")}${grid(recent,"No articles yet.")}`;
+}
+
+let sortBy="az";
+function listing(title,list){
+  const sorted=[...list].sort(sortBy==="views"?(a,b)=>b.views-a.views:sortBy==="new"?(a,b)=>b.updated.localeCompare(a.updated):(a,b)=>a.title.localeCompare(b.title));
+  return `<div class="sechead" style="margin-top:0"><h1>${esc(title)}</h1><select class="field" id="sort" style="width:auto" aria-label="Sort articles">${[["az","A–Z"],["views","Most viewed"],["new","Recently updated"]].map(([v,l])=>`<option value="${v}" ${v===sortBy?"selected":""}>${l}</option>`).join("")}</select></div>${grid(sorted,"No articles here yet. <a href='#/submit'>Write the first one</a>.")}`;
+}
+
+function resultsView(q){
+  const res=search(q);
+  return `<h1>Search results</h1><p class="meta">${res.length} result${res.length===1?"":"s"} for “${esc(q)}”</p>${!res.length&&didYouMean(q)?`<p>Did you mean <a href="#/article/${didYouMean(q).id}">${esc(didYouMean(q).title)}</a>?</p>`:""}${grid(res,"Nothing matched. Try a different word, or <a href='#/submit'>suggest an article</a>.")}`;
+}
+
+function rich(text,refCount){
+  const wiki=s=>s.replace(/\[\[([^\[\]]+)\]\]/g,(m,name)=>{const hit=articles.find(a=>esc(a.title).toLowerCase()===name.trim().toLowerCase());return hit?`<a href="#/article/${hit.id}">${name}</a>`:name});
+  const cite=s=>wiki(esc(s)).replace(/\[(\d+)\]/g,(m,n)=>n>=1&&n<=refCount?`<button type="button" class="cite" data-act="cite" data-n="${n}">[${n}]</button>`:m);
+  return text.split(/\n\s*\n/).map(block=>{
+    let html="",items=[],para=[];
+    const flush=()=>{if(para.length)html+=`<p>${para.map(cite).join("<br>")}</p>`;if(items.length)html+=`<ul>${items.map(i=>`<li>${cite(i)}</li>`).join("")}</ul>`;para=[];items=[]};
+    for(const line of block.split("\n")){
+      if(/^\s*-\s+/.test(line)){if(para.length)flush();items.push(line.replace(/^\s*-\s+/,""))}
+      else if(line.trim()){if(items.length)flush();para.push(line)}
+    }
+    flush();return html;
+  }).join("");
+}
+
+function articleView(a){
+  const related=articles.filter(x=>x.category===a.category&&x.id!==a.id).slice(0,3);
+  const ordered=[...articles].sort((x,y)=>x.title.localeCompare(y.title));
+  const i=ordered.findIndex(x=>x.id===a.id),prev=ordered[i-1],next=ordered[i+1];
+  const toc=a.sections.map((s,n)=>`<button type="button" data-act="jump" data-target="sec-${n}">${n+1}. ${esc(s.heading)}</button>`).join("")+(a.references.length?`<button type="button" data-act="jump" data-target="references">References</button>`:"");
+  return `<div class="article"><aside class="toc"><b>Contents</b>${toc}</aside><div><article class="doc">
+  <div class="crumbs"><a href="#/">Home</a> / <a href="#/category/${encodeURIComponent(a.category)}">${esc(a.category)}</a></div>
+  <h1>${esc(a.title)}</h1>
+  <div class="meta">Updated ${esc(a.updated)} · ${readTime(a)} min read · ${a.views} views</div>
+  <div class="actions noprint">
+    <button type="button" class="btn ${isFav(a.id)?"primary":""}" data-act="fav" data-id="${a.id}">${isFav(a.id)?"★ Saved":"☆ Save"}</button>
+    <a class="btn" href="#/edit/${a.id}">✏️ Edit</a>
+    <button type="button" class="btn" data-act="listen">🔊 Listen</button>
+    <button type="button" class="btn" data-act="share">🔗 Copy link</button>
+    <button type="button" class="btn" data-act="print">🖨 Print</button>
+    <button type="button" class="btn" data-act="size" data-d="-1" aria-label="Smaller text">A−</button>
+    <button type="button" class="btn" data-act="size" data-d="1" aria-label="Larger text">A+</button>
+  </div>
+  <figure><img src="${imgOf(a)}" alt="Illustration for ${esc(a.title)}"><figcaption>${esc(a.title)} — ${a.image?"article image":"NETHPEDIA illustration"}</figcaption></figure>
+  <div class="content"><p class="lead">${esc(a.description)}</p>
+  ${a.sections.map((s,n)=>`<h2 id="sec-${n}">${esc(s.heading)}</h2>${rich(s.body,a.references.length)}`).join("")}
+  ${a.references.length?`<h2 id="references">References</h2><ol class="refs">${a.references.map((r,n)=>`<li id="ref-${n+1}">${esc(r.text)}${r.url?` <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">Source ↗</a>`:""}</li>`).join("")}</ol>`:""}
+  </div>${extras(a)}</article>
+  <div class="sechead noprint">${prev?`<a class="btn" href="#/article/${prev.id}">← ${esc(prev.title)}</a>`:"<span></span>"}${next?`<a class="btn" href="#/article/${next.id}">${esc(next.title)} →</a>`:""}</div>
+  <div class="noprint">${related.length?head("Related articles")+grid(related,""):""}</div></div></div>`;
+}
+
+function extras(a){
+  const mark="[["+a.title.toLowerCase()+"]]";
+  const back=articles.filter(x=>x.id!==a.id&&x.sections.some(s=>s.body.toLowerCase().includes(mark)));
+  const revs=a.revisions||[];
+  return `<div class="noprint">${back.length?`<h2>Linked from</h2><div class="actions">${back.map(x=>`<a class="chip" href="#/article/${x.id}">${esc(x.title)}</a>`).join("")}</div>`:""}
+  ${revs.length?`<h2>Version history</h2>${revs.map((r,i)=>`<details><summary>${esc(r.title)} — ${esc(r.updated)} (${i+1} edit${i?"s":""} back)</summary><p>${esc(r.description)}</p>${r.sections.map(s=>`<p><b>${esc(s.heading)}</b><br>${esc(s.body)}</p>`).join("")}<button type="button" class="btn small" data-act="restore" data-id="${a.id}" data-i="${i}">Restore this version</button></details>`).join("")}`:""}</div>`;
+}
+
+/* ---------- About ---------- */
+const PHOTO="data:image/jpeg;base64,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";
+function aboutView(){
+  const info={name:"About NETHPEDIA",bio:"NETHPEDIA is an open encyclopedia for reading, saving and writing articles.",...store.get(KEYS.about,{})};
+  return `<section class="about"><img src="${PHOTO}" alt="Portrait of a person in a dark T-shirt against a dark background"><div><h1>${esc(info.name)}</h1><p style="white-space:pre-wrap">${esc(info.bio)}</p></div></section>
+  ${head("Edit this page")}<form class="panel" id="aboutForm"><label for="a-name">Heading or your name</label><input class="field" id="a-name" maxlength="80" required value="${esc(info.name)}"><label for="a-bio">About text</label><textarea class="field" id="a-bio" maxlength="1000">${esc(info.bio)}</textarea><p><button class="btn primary">Save</button></p></form>`;
+}
+
+/* ---------- Typo-tolerant suggestion ---------- */
+function distance(a,b){
+  let row=[...Array(b.length+1).keys()];
+  for(let i=1;i<=a.length;i++){const next=[i];for(let j=1;j<=b.length;j++)next[j]=Math.min(next[j-1]+1,row[j]+1,row[j-1]+(a[i-1]===b[j-1]?0:1));row=next}
+  return row[b.length];
+}
+function didYouMean(q){
+  const query=q.toLowerCase().trim();
+  if(query.length<3||query.length>60)return null;
+  let best=null,score=Math.max(1,Math.floor(query.length/4))+1;
+  for(const a of articles){
+    const t=a.title.toLowerCase();
+    for(const c of [t,...t.split(/\s+/)]){const d=distance(query,c);if(d<score){score=d;best=a}}
+  }
+  return best;
+}
+
+/* ---------- Editor (submit, create, edit, review) ---------- */
+let editor=null; // {mode, id, data}
+const blank = () => ({title:"",category:"Technology",description:"",image:"",sections:[S("Overview","")],references:[],featured:false});
+const refsToText = refs => refs.map(r=>r.url?`${r.text} | ${r.url}`:r.text).join("\n");
+const textToRefs = t => t.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{
+  const m=l.match(/^(.*?)\s*\|\s*(https?:\/\/\S+)$/i);
+  if(m)return R(m[1]||m[2],m[2]);
+  return /^https?:\/\/\S+$/i.test(l)?R(l,l):R(l);
+});
+
+function editorView(mode,id){
+  let data;
+  if(mode==="edit")data=find(id);
+  else if(mode==="review")data=subs.find(s=>s.id===id);
+  else data=store.get(KEYS.draft+"."+mode,null)||blank();
+  if(!data)return notFound();
+  data=JSON.parse(JSON.stringify(data));
+  data.sections=Array.isArray(data.sections)&&data.sections.length?data.sections:[S("Overview","")];
+  data.references=data.references||[];
+  data.refText=data.refText??refsToText(data.references);
+  editor={mode,id,data};
+  const titles={submit:"Submit an article",create:"Create article",edit:"Edit article",review:"Review submission"};
+  const button={submit:"Send for review",create:"Publish article",edit:"Save changes",review:"Approve & publish"};
+  return `<h1>${titles[mode]}</h1><p class="meta">${mode==="submit"?"Your article will appear after it is approved in the Admin dashboard.":"Changes are saved in this browser."}</p>
+  <form class="panel" id="editForm" novalidate>
+    <div class="two"><div><label for="f-title">Title *</label><input class="field" id="f-title" maxlength="120" value="${esc(data.title)}"></div>
+    <div><label for="f-category">Category</label><select class="field" id="f-category">${Object.keys(CATS).map(c=>`<option ${c===data.category?"selected":""}>${c}</option>`).join("")}</select></div></div>
+    <label for="f-description">Short description *</label><textarea class="field" id="f-description" maxlength="300" style="min-height:70px">${esc(data.description)}</textarea>
+    <div class="two"><div><label for="f-image">Image web address (optional)</label><input class="field" id="f-image" placeholder="https://…" value="${data.image&&data.image.startsWith("http")?esc(data.image):""}"></div>
+    <div><label for="f-file">…or upload an image</label><input class="field" id="f-file" type="file" accept="image/*"></div></div>
+    <img class="preview" id="preview" alt="Image preview" ${data.image?`src="${esc(data.image)}"`:"hidden"}>
+    <div><button type="button" class="btn small" data-act="noimage">Remove image</button></div>
+    <label>Sections</label><p class="hint">Leave a blank line between paragraphs. Start a line with “- ” for a bullet. Type [1], [2] to cite a reference, or [[Article title]] to link another article.</p>
+    <div id="sections"></div>
+    <button type="button" class="btn small" data-act="addsec">+ Add section</button>
+    <label for="f-refs">References</label><textarea class="field" id="f-refs" placeholder="One per line: Author (year). Title. | https://link">${esc(data.refText)}</textarea>
+    ${mode!=="submit"?`<label class="check"><input type="checkbox" id="f-featured" ${data.featured?"checked":""}> Feature on homepage</label>`:""}
+    <p id="formError" role="alert" style="color:var(--danger);font-weight:600"></p>
+    <div class="actions"><button class="btn primary" type="submit">${button[mode]}</button><button type="button" class="btn" data-act="cancel">Cancel</button>${mode==="submit"||mode==="create"?`<button type="button" class="btn danger" data-act="cleardraft">Clear draft</button><span class="hint">Drafts save automatically.</span>`:""}</div>
+  </form>`;
+}
+function drawSections(){
+  const box=$("#sections");if(!box)return;
+  box.innerHTML=editor.data.sections.map((s,i)=>`<div class="secedit"><input class="field s-head" data-i="${i}" placeholder="Section heading" aria-label="Section ${i+1} heading" value="${esc(s.heading)}"><textarea class="field s-body" data-i="${i}" placeholder="Section text" aria-label="Section ${i+1} text" style="margin:8px 0">${esc(s.body)}</textarea><div class="actions"><button type="button" class="btn small" data-act="up" data-i="${i}">↑ Up</button><button type="button" class="btn small" data-act="down" data-i="${i}">↓ Down</button><button type="button" class="btn small danger" data-act="delsec" data-i="${i}">Remove</button></div></div>`).join("");
+}
+function collect(){
+  if(!editor||!$("#editForm"))return;
+  const d=editor.data;
+  d.title=$("#f-title").value;d.category=$("#f-category").value;d.description=$("#f-description").value;
+  d.refText=$("#f-refs").value;
+  if($("#f-featured"))d.featured=$("#f-featured").checked;
+  d.sections=$$(".s-head").map((h,i)=>S(h.value,$$(".s-body")[i].value));
+}
+function saveDraft(){if(editor&&(editor.mode==="submit"||editor.mode==="create"))store.set(KEYS.draft+"."+editor.mode,editor.data)}
+
+function submitForm(){
+  collect();
+  const d=editor.data,url=$("#f-image").value.trim(),err=$("#formError");
+  const sections=d.sections.filter(s=>s.body.trim()).map(s=>S(s.heading.trim()||"Section",s.body.trim()));
+  if(url&&!safeUrl(url))return void(err.textContent="The image address must start with http:// or https://");
+  if(!d.title.trim()||!d.description.trim()||!sections.length)return void(err.textContent="Please add a title, a short description and text in at least one section.");
+  const {mode,id}=editor;
+  const existing=mode==="edit"?find(id):null;
+  const a=clean({...d,revisions:existing?[{...existing,image:"",revisions:[]},...(existing.revisions||[])]:[],id:existing?existing.id:uid(d.title,mode==="submit"?subs:articles),sections,references:textToRefs(d.refText),views:existing?existing.views:0,featured:mode==="submit"?false:d.featured,updated:today()});
+  if(mode==="submit"){
+    subs.push(a);
+    if(!store.set(KEYS.subs,subs)){subs.pop();return}
+  }else{
+    const backup=articles.slice();
+    if(existing)articles[articles.indexOf(existing)]=a;
+    else{a.id=uid(a.title,articles);articles.push(a)}
+    if(!saveArticles()){articles=backup;return}
+    if(mode==="review"){subs=subs.filter(s=>s.id!==id);store.set(KEYS.subs,subs)}
+  }
+  store.del(KEYS.draft+"."+mode);editor=null;
+  toast(mode==="submit"?"Submitted. Approve it in the Admin dashboard.":"Article saved.");
+  location.hash=mode==="submit"?"#/admin":"#/article/"+a.id;
+}
+
+/* ---------- Admin ---------- */
+let adminFilter="";
+function adminRows(){
+  const list=articles.filter(a=>(a.title+" "+a.category).toLowerCase().includes(adminFilter.toLowerCase()));
+  return list.map(a=>`<tr><td><a href="#/article/${a.id}">${esc(a.title)}</a></td><td>${esc(a.category)}</td><td>${a.views}</td><td>${esc(a.updated)}</td><td><div class="actions"><button type="button" class="btn small" data-act="feature" data-id="${a.id}">${a.featured?"★ Featured":"☆ Feature"}</button><a class="btn small" href="#/edit/${a.id}">Edit</a><button type="button" class="btn small danger" data-act="delete" data-id="${a.id}">Delete</button></div></td></tr>`).join("")||`<tr><td colspan="5">No matching articles.</td></tr>`;
+}
+function adminView(){
+  return `<div class="sechead" style="margin-top:0"><h1>Admin dashboard</h1><a class="btn primary" href="#/create">+ New article</a></div>
+  <div class="stats"><div class="stat"><b>${articles.length}</b><span>Published</span></div><div class="stat"><b>${subs.length}</b><span>Pending</span></div><div class="stat"><b>${articles.filter(a=>a.featured).length}</b><span>Featured</span></div><div class="stat"><b>${articles.reduce((n,a)=>n+a.views,0)}</b><span>Total views</span></div></div>
+  ${head("Views by category")}<div class="panel">${(rows=>{const max=Math.max(1,...rows.map(r=>r[1]));return rows.map(([n,v])=>`<div class="barrow"><span>${n}</span><div><i style="width:${v/max*100}%"></i></div><b>${v}</b></div>`).join("")})(Object.keys(CATS).map(n=>[n,articles.filter(a=>a.category===n).reduce((t,a)=>t+a.views,0)]))}</div>
+  ${head("Pending submissions")}<div class="panel tablewrap">${subs.length?`<table><tbody>${subs.map(s=>`<tr><td><b>${esc(s.title)}</b><br><span class="hint">${esc(s.category)} · ${esc(s.updated)}</span></td><td><div class="actions"><a class="btn small primary" href="#/review/${s.id}">Review</a><button type="button" class="btn small danger" data-act="reject" data-id="${s.id}">Reject</button></div></td></tr>`).join("")}</tbody></table>`:"No submissions waiting."}</div>
+  ${head("All articles")}<div class="panel"><input class="field" id="adminSearch" placeholder="Filter by title or category" aria-label="Filter articles" value="${esc(adminFilter)}"><div class="tablewrap"><table><thead><tr><th>Title</th><th>Category</th><th>Views</th><th>Updated</th><th>Actions</th></tr></thead><tbody id="rows">${adminRows()}</tbody></table></div></div>
+  ${head("Backup and restore")}<div class="panel"><div class="actions"><button type="button" class="btn" data-act="export">⬇ Export backup</button><label class="btn" style="margin:0">⬆ Import backup<input type="file" id="importFile" accept=".json,application/json" hidden></label><button type="button" class="btn danger" data-act="reset">Restore sample articles</button></div><p class="hint">This dashboard has no password. Anyone using this browser can open it.</p></div>`;
+}
+const notFound = () => `<div class="empty"><h2>Page not found</h2><p>That page or article does not exist.</p><a class="btn" href="#/">Go home</a></div>`;
+
+/* ---------- Router ---------- */
+let counted="";
+function route(keepScroll){
+  const parts=location.hash.replace(/^#\/?/,"").split("/");
+  const page=parts[0]||"home";
+  let arg="";try{arg=decodeURIComponent(parts.slice(1).join("/"))}catch(e){}
+  const app=$("#app");editor=null;let html,title="";
+  if(page==="home")html=home();
+  else if(page==="all"){html=listing("All articles",articles);title="Articles"}
+  else if(page==="category"&&Object.hasOwn(CATS,arg)){html=listing(arg,articles.filter(a=>a.category===arg));title=arg}
+  else if(page==="favorites"){html=listing("Saved articles",articles.filter(a=>isFav(a.id)));title="Saved"}
+  else if(page==="search"){html=resultsView(arg);title="Search"}
+  else if(page==="article"&&find(arg)){
+    const a=find(arg);
+    if(counted!==arg){a.views++;counted=arg;saveArticles();recentIds=[a.id,...recentIds.filter(x=>x!==a.id)].slice(0,12);store.set(KEYS.history,recentIds)}
+    html=articleView(a);title=a.title;
+  }
+  else if(page==="submit"||page==="create"){html=editorView(page);title="Write"}
+  else if(page==="edit"||page==="review"){html=editorView(page,arg);title="Editor"}
+  else if(page==="about"){html=aboutView();title="About"}
+  else if(page==="admin"){html=adminView();title="Admin"}
+  else html=notFound();
+  if(page!=="article")counted="";
+  app.innerHTML=html;
+  drawSections();
+  document.title=(title?title+" — ":"")+"NETHPEDIA";
+  chrome();
+  if(keepScroll!==true)window.scrollTo({top:0,behavior:"instant"});
+  progress();
+}
+function chrome(){
+  const h=location.hash||"#/";
+  $("#catBar").innerHTML=Object.entries(CATS).map(([n,[i]])=>{const u="#/category/"+encodeURIComponent(n);return `<a class="chip ${h===u?"on":""}" href="${u}">${i} ${n}</a>`}).join("");
+  $$("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")===h));
+  const n=favs.filter(find).length;
+  $("#favCount").textContent=n?`(${n})`:"";
+}
+function progress(){
+  const d=document.documentElement,max=d.scrollHeight-d.clientHeight;
+  $("#progress").style.width=location.hash.startsWith("#/article/")&&max>0?(d.scrollTop/max*100)+"%":"0";
+}
+
+/* ---------- Preferences ---------- */
+const THEMES=["light","dark","midnight"];
+function setTheme(t){
+  if(!THEMES.includes(t))t="light";
+  document.documentElement.dataset.theme=t;
+  const next=THEMES[(THEMES.indexOf(t)+1)%THEMES.length],b=$("#themeBtn");
+  b.textContent={light:"☀️",dark:"🌙",midnight:"🌌"}[next];
+  b.title="Switch to "+next+" theme";b.setAttribute("aria-label",b.title);
+}
+let size=Number(store.get(KEYS.size,0))||0;
+const applySize = () => document.documentElement.style.setProperty("--reading",(1.07+size*.1)+"rem");
+
+/* ---------- Actions ---------- */
+const actions={
+  fav(el){
+    const id=el.dataset.id,on=!isFav(id);
+    favs=on?[...favs,id]:favs.filter(f=>f!==id);
+    store.set(KEYS.favs,favs);toast(on?"Added to saved articles":"Removed from saved articles");route(true);
+  },
+  random(){if(!articles.length)return toast("No articles yet.");location.hash="#/article/"+articles[Math.floor(Math.random()*articles.length)].id},
+  jump(el){document.getElementById(el.dataset.target)?.scrollIntoView()},
+  cite(el){const li=document.getElementById("ref-"+el.dataset.n);if(li){li.scrollIntoView({block:"center"});li.classList.add("flash");setTimeout(()=>li.classList.remove("flash"),1800)}},
+  share(){
+    const url=location.href;
+    const fallback=()=>{const t=document.createElement("textarea");t.value=url;document.body.append(t);t.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}t.remove();toast(ok?"Link copied":"Copy the link from the address bar")};
+    navigator.clipboard?navigator.clipboard.writeText(url).then(()=>toast("Link copied"),fallback):fallback();
+  },
+  print(){window.print()},
+  listen(el){
+    if(!("speechSynthesis" in window))return toast("Read aloud is not supported in this browser.");
+    if(speechSynthesis.speaking){stopSpeech();return}
+    const parts=$$(".doc h1, .doc .content p, .doc .content h2:not(#references), .doc .content ul li").map(n=>n.textContent.replace(/\[\d+\]/g,""));
+    parts.forEach((text,i)=>{const u=new SpeechSynthesisUtterance(text);u.lang="en";if(i===parts.length-1)u.onend=stopSpeech;speechSynthesis.speak(u)});
+    el.textContent="⏹ Stop";
+  },
+  clearhistory(){recentIds=[];store.set(KEYS.history,recentIds);route(true)},
+  restore(el){
+    ask("Restore this version? The current text will be kept in version history.",()=>{
+      const i=articles.findIndex(a=>a.id===el.dataset.id),now=articles[i],old=now&&now.revisions[+el.dataset.i];
+      if(!old)return;
+      articles[i]=clean({...old,id:now.id,image:now.image,views:now.views,featured:now.featured,updated:today(),revisions:[{...now,image:"",revisions:[]},...now.revisions]});
+      if(!saveArticles()){articles[i]=now;return}
+      toast("Version restored");route(true);
+    });
+  },
+  size(el){size=Math.max(-1,Math.min(3,size+Number(el.dataset.d)));store.set(KEYS.size,size);applySize()},
+  addsec(){collect();editor.data.sections.push(S("",""));drawSections();saveDraft()},
+  delsec(el){
+    collect();
+    if(editor.data.sections.length===1)return toast("An article needs at least one section.");
+    ask("Remove this section?",()=>{editor.data.sections.splice(+el.dataset.i,1);drawSections();saveDraft()});
+  },
+  up(el){move(+el.dataset.i,-1)},
+  down(el){move(+el.dataset.i,1)},
+  noimage(){editor.data.image="";$("#f-image").value="";$("#f-file").value="";$("#preview").hidden=true;saveDraft()},
+  cancel(){location.hash=editor&&editor.mode!=="submit"?"#/admin":"#/"},
+  cleardraft(){ask("Clear this draft?",()=>{store.del(KEYS.draft+"."+editor.mode);route()})},
+  feature(el){const a=find(el.dataset.id);a.featured=!a.featured;saveArticles();route(true)},
+  delete(el){
+    const a=find(el.dataset.id);
+    ask(`Delete “${a.title}”? This cannot be undone.`,()=>{
+      articles=articles.filter(x=>x!==a);favs=favs.filter(f=>f!==a.id);
+      saveArticles();store.set(KEYS.favs,favs);toast("Article deleted");route(true);
+    });
+  },
+  reject(el){ask("Reject and delete this submission?",()=>{subs=subs.filter(s=>s.id!==el.dataset.id);store.set(KEYS.subs,subs);route(true)})},
+  export(){
+    const blob=new Blob([JSON.stringify({articles,submissions:subs,favorites:favs},null,2)],{type:"application/json"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="nethpedia-backup.json";a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  },
+  reset(){ask("Replace all articles with the original samples? Your own articles will be removed.",()=>{articles=SAMPLES.map(clean);saveArticles();toast("Samples restored");route(true)})}
+};
+function stopSpeech(){
+  if("speechSynthesis" in window)speechSynthesis.cancel();
+  const b=$('[data-act="listen"]');if(b)b.textContent="🔊 Listen";
+}
+function move(i,dir){
+  collect();const s=editor.data.sections,j=i+dir;
+  if(j<0||j>=s.length)return;
+  [s[i],s[j]]=[s[j],s[i]];drawSections();saveDraft();
+}
+
+function importBackup(file){
+  const reader=new FileReader();
+  reader.onload=()=>{
+    let data,list;
+    try{data=JSON.parse(reader.result);list=data.articles.map(clean).filter(Boolean)}catch(e){return toast("That file is not a NETHPEDIA backup.")}
+    ask(`Replace current content with ${list.length} articles from this backup?`,()=>{
+      const unique=[];list.forEach(a=>{if(unique.some(u=>u.id===a.id))a.id=uid(a.title,unique);unique.push(a)});
+      articles=unique;
+      subs=Array.isArray(data.submissions)?data.submissions.map(clean).filter(Boolean):[];
+      favs=Array.isArray(data.favorites)?data.favorites.map(String):[];
+      saveArticles();store.set(KEYS.subs,subs);store.set(KEYS.favs,favs);
+      toast("Backup imported");route(true);
+    });
+  };
+  reader.readAsText(file);
+}
+/* Shrink uploads so they fit in LocalStorage */
+function readImage(file){
+  const target=editor,url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{
+    const k=Math.min(1,900/img.width,900/img.height),c=document.createElement("canvas");
+    c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));
+    const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(url);
+    if(editor!==target)return;
+    editor.data.image=c.toDataURL("image/jpeg",.78);
+    $("#f-image").value="";$("#preview").src=editor.data.image;$("#preview").hidden=false;
+    collect();saveDraft();
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);toast("That image could not be read.")};
+  img.src=url;
+}
+
+/* ---------- Events ---------- */
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-act]");
+  if(el&&Object.hasOwn(actions,el.dataset.act)){e.preventDefault();actions[el.dataset.act](el)}
+  if(!e.target.closest("#searchForm"))closeSuggest();
+  if(e.target.closest("a")){
+    closeSuggest();$("#nav").classList.remove("open");$("#menuBtn").setAttribute("aria-expanded","false");
+    if(e.target.closest("#suggest")){$("#q").value="";$("#q").blur()}
+  }
+});
+document.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.id==="q")return showSuggest();
+  if(t.id==="adminSearch"){adminFilter=t.value;$("#rows").innerHTML=adminRows();return}
+  if(t.closest("#editForm")&&t.type!=="file"){
+    if(t.id==="f-image"){const u=safeUrl(t.value.trim());editor.data.image=u;$("#preview").hidden=!u;if(u)$("#preview").src=u}
+    collect();saveDraft();
+  }
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.id==="sort"){sortBy=t.value;route(true)}
+  if(t.id==="importFile"&&t.files[0]){importBackup(t.files[0]);t.value=""}
+  if(t.id==="f-file"&&t.files[0])readImage(t.files[0]);
+});
+document.addEventListener("submit",e=>{
+  e.preventDefault();
+  if(e.target.id==="editForm")return submitForm();
+  if(e.target.id==="aboutForm"){
+    if(!$("#a-name").value.trim())return toast("Please enter a heading.");
+    if(store.set(KEYS.about,{name:$("#a-name").value.trim(),bio:$("#a-bio").value.trim()})){toast("About page saved");route(true)}
+    return;
+  }
+  if(e.target.id==="searchForm"){
+    const q=$("#q").value.trim(),link=$$("#suggest a")[active];
+    if(link){location.hash=link.getAttribute("href");$("#q").value=""}
+    else if(q)location.hash="#/search/"+encodeURIComponent(q);
+    closeSuggest();$("#q").blur();
+  }
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$("#q").focus()}
+  if(document.activeElement.id!=="q")return;
+  const links=$$("#suggest a");
+  if(e.key==="Escape")closeSuggest();
+  if((e.key==="ArrowDown"||e.key==="ArrowUp")&&links.length){
+    e.preventDefault();
+    active=active<0&&e.key==="ArrowUp"?links.length-1:(active+(e.key==="ArrowDown"?1:-1)+links.length)%links.length;
+    links.forEach((l,i)=>l.classList.toggle("active",i===active));
+    links[active].scrollIntoView({block:"nearest"});
+  }
+});
+$("#q").addEventListener("focus",showSuggest);
+$("#themeBtn").addEventListener("click",()=>{const t=THEMES[(THEMES.indexOf(document.documentElement.dataset.theme)+1)%THEMES.length];setTheme(t);store.set(KEYS.theme,t)});
+$("#menuBtn").addEventListener("click",()=>{const open=$("#nav").classList.toggle("open");$("#menuBtn").setAttribute("aria-expanded",open)});
+window.addEventListener("hashchange",()=>{stopSpeech();route()});
+window.addEventListener("pagehide",stopSpeech);
+window.addEventListener("scroll",progress,{passive:true});
+window.addEventListener("storage",()=>{ /* keep several open tabs in step */
+  recentIds=store.get(KEYS.history,[]);if(!Array.isArray(recentIds))recentIds=[];
+  articles=loadList(KEYS.articles,articles);subs=loadList(KEYS.subs,[]);
+  const f=store.get(KEYS.favs,[]);favs=Array.isArray(f)?f:[];
+  if(!editor){counted=location.hash.replace("#/article/","");route(true)}else chrome();
+});
+
+/* ---------- Start ---------- */
+setTheme(store.get(KEYS.theme,null)||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
+applySize();
+route();
+</script>
+</body>
+</html>
